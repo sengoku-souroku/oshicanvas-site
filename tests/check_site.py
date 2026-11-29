@@ -11,7 +11,8 @@ from html.parser import HTMLParser
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PREFIX = '/oshicanvas-site'
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
-PAGES = [pathlib.Path('index.html'), pathlib.Path('privacy/index.html'), pathlib.Path('support/index.html')]
+PAGES = [pathlib.Path(prefix + page) for prefix in ['', 'en/']
+         for page in ['index.html', 'privacy/index.html', 'support/index.html']]
 
 
 class Page(HTMLParser):
@@ -47,7 +48,13 @@ class SiteTests(unittest.TestCase):
                 page = Page(content)
                 self.assertEqual(len(page.ids), len(set(page.ids)))
                 self.assertEqual(sum(t == 'h1' for t, _ in page.tags), 1)
-                self.assertIn(('html', {'lang': 'ja'}), page.tags)
+                lang = 'en' if name.parts[0] == 'en' else 'ja'
+                self.assertIn(('html', {'lang': lang}), page.tags)
+                alternates = {a.get('hreflang'): a.get('href') for t, a in page.tags
+                              if t == 'link' and a.get('rel') == 'alternate'}
+                self.assertEqual(set(alternates), {'ja', 'en'})
+                self.assertTrue(any(t == 'a' and a.get('hreflang') == ('ja' if lang == 'en' else 'en')
+                                    for t, a in page.tags))
                 self.assertTrue(any(t == 'meta' and a.get('name') == 'viewport' for t, a in page.tags))
                 self.assertTrue(any(t == 'title' for t, _ in page.tags))
                 for link in page.links:
@@ -82,21 +89,29 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(len(styles), 1)
             self.assertFalse(urllib.parse.urlsplit(styles[0]).scheme)
 
-    def test_privacy_matches_the_reviewed_ocr_and_save_flow(self):
-        text = (ROOT / 'privacy/index.html').read_text('utf-8')
-        for fragment in ['Apple Vision', 'Apple Foundation Models', 'OCRで得た文字と位置情報', '元画像を再入力',
-                         'Proと対応端末', 'この内容で1件登録する', '操作ID', 'バックグラウンド',
-                         '一時的な画像ファイル', '画像項目が1つ', '画像項目が複数', '画像項目がない',
-                         '暗号化されていません', '診断ログ', '2026-11-14', 'oshicanvas@gmail.com']:
-            self.assertIn(fragment, text)
-        self.assertNotIn('一切外部通信しない', text)
+    def test_privacy_matches_local_processing_and_update_collection(self):
+        for prefix in ['', 'en/']:
+            text = (ROOT / prefix / 'privacy/index.html').read_text('utf-8')
+            for fragment in ['Apple Vision', 'Apple Foundation Models', 'iOS 26', 'iOS 27',
+                             'Device ID', 'Crash Data', 'IP', 'Expo Updates',
+                             '2026-11-29', 'oshicanvas@gmail.com']:
+                self.assertIn(fragment, text)
+            self.assertNotIn('画像からの入力には、Proと', text)
+            self.assertNotIn('一切外部通信しない', text)
+        self.assertIn('暗号化されていません', (ROOT / 'privacy/index.html').read_text('utf-8'))
+        self.assertIn('not encrypted', (ROOT / 'en/privacy/index.html').read_text('utf-8'))
 
     def test_support_does_not_request_sensitive_ocr_or_purchases(self):
         text = (ROOT / 'support/index.html').read_text('utf-8')
-        for fragment in ['この内容で1件登録する', '結果不明', '新しい記録を作り直さない',
-                         'OCR全文', '認証コード', '通常はスクリーンショット', 'TestFlight内部テスト',
-                         '同じアプリの旧版から置き換える', 'oshicanvas@gmail.com']:
+        for fragment in ['結果不明', '新しい記録を作り直さない', 'OCR全文', '認証コード',
+                         '通常はスクリーンショット', 'FreeとPro', 'iOS 26',
+                         'Apple Intelligenceは不要', 'バックアップ', '購入の復元', 'oshicanvas@gmail.com']:
             self.assertIn(fragment, text)
+        self.assertNotIn('画像からの入力にはProと', text)
+        english = (ROOT / 'en/support/index.html').read_text('utf-8')
+        for fragment in ['Free and Pro', 'iOS 26', 'does not require Apple Intelligence',
+                         'Restore Purchases', 'replaces current app data']:
+            self.assertIn(fragment, english)
         self.assertIn('一般提供はまだ開始していません', (ROOT / 'index.html').read_text('utf-8'))
 
     def test_project_site_http_paths(self):
@@ -117,7 +132,9 @@ class SiteTests(unittest.TestCase):
         thread.start()
         try:
             for route, marker in [('/', '推しキャンバス'), ('/privacy/', 'プライバシーポリシー'),
-                                  ('/support/', '困ったときは'), ('/styles.css', 'overflow-wrap')]:
+                                  ('/support/', '困ったときは'), ('/en/', 'Your favorites'),
+                                  ('/en/privacy/', 'Privacy Policy'), ('/en/support/', 'Help with OshiCanvas'),
+                                  ('/styles.css', 'overflow-wrap')]:
                 with urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}{PREFIX}{route}', timeout=5) as response:
                     self.assertEqual(response.status, 200)
                     self.assertIn(marker, response.read().decode('utf-8'))
