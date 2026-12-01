@@ -2,6 +2,7 @@
 import functools
 import http.server
 import pathlib
+import struct
 import threading
 import unittest
 import urllib.parse
@@ -82,7 +83,7 @@ class SiteTests(unittest.TestCase):
         self.assertNotIn('url(', css)
         self.assertIn('overflow-wrap: anywhere', css)
         self.assertIn(':focus-visible', css)
-        self.assertIn('min-height: 44px', css)
+        self.assertRegex(css, r'min-height:\s*44px')
         for name in PAGES:
             page = Page((ROOT / name).read_text('utf-8'))
             styles = [a['href'] for t, a in page.tags if t == 'link' and a.get('rel') == 'stylesheet']
@@ -112,7 +113,37 @@ class SiteTests(unittest.TestCase):
         for fragment in ['Free and Pro', 'iOS 26', 'does not require Apple Intelligence',
                          'Restore Purchases', 'replaces current app data']:
             self.assertIn(fragment, english)
-        self.assertIn('一般提供はまだ開始していません', (ROOT / 'index.html').read_text('utf-8'))
+        self.assertIn('App Store審査待ち', (ROOT / 'index.html').read_text('utf-8'))
+        self.assertIn('not yet publicly available', (ROOT / 'en/index.html').read_text('utf-8'))
+
+    def test_landing_images_have_valid_files_dimensions_and_alternatives(self):
+        for name in [pathlib.Path('index.html'), pathlib.Path('en/index.html')]:
+            page = Page((ROOT / name).read_text('utf-8'))
+            images = [attrs for tag, attrs in page.tags if tag == 'img']
+            sources = [attrs for tag, attrs in page.tags if tag == 'source']
+            self.assertEqual(len(images), 8)
+            self.assertEqual(len(sources), len(images))
+            for i, (image, source) in enumerate(zip(images, sources), start=1):
+                original = ROOT / name.parent / image['src']
+                self.assertTrue(original.is_file())
+                self.assertTrue(original.name.startswith(f'{i:02}_'))
+                self.assertTrue(image.get('alt', '').strip())
+                self.assertEqual((image.get('width'), image.get('height')), ('1206', '2622'))
+                header = original.read_bytes()[:24]
+                self.assertEqual(header[:8], b'\x89PNG\r\n\x1a\n')
+                self.assertEqual(struct.unpack('>II', header[16:24]), (1206, 2622))
+                self.assertEqual(source.get('type'), 'image/webp')
+                optimized = ROOT / name.parent / source['srcset']
+                self.assertTrue(optimized.is_file())
+                self.assertEqual(optimized.with_suffix('.png'), original)
+                optimized_header = optimized.read_bytes()[:12]
+                self.assertEqual(optimized_header[:4], b'RIFF')
+                self.assertEqual(optimized_header[8:12], b'WEBP')
+                if i == 1:
+                    self.assertEqual(image.get('fetchpriority'), 'high')
+                    self.assertNotEqual(image.get('loading'), 'lazy')
+                else:
+                    self.assertEqual(image.get('loading'), 'lazy')
 
     def test_project_site_http_paths(self):
         class Handler(http.server.SimpleHTTPRequestHandler):
