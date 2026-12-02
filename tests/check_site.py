@@ -113,13 +113,40 @@ class SiteTests(unittest.TestCase):
         for fragment in ['Free and Pro', 'iOS 26', 'does not require Apple Intelligence',
                          'Restore Purchases', 'replaces current app data']:
             self.assertIn(fragment, english)
-        self.assertIn('App Store審査待ち', (ROOT / 'index.html').read_text('utf-8'))
-        self.assertIn('not yet publicly available', (ROOT / 'en/index.html').read_text('utf-8'))
+
+    def test_public_release_links_badges_and_upright_hero(self):
+        import re
+        import xml.etree.ElementTree as ET
+        for name in [pathlib.Path('index.html'), pathlib.Path('en/index.html')]:
+            content = (ROOT / name).read_text('utf-8')
+            page = Page(content)
+            for stale in ['審査待ち', 'COMING TO THE APP STORE', 'Coming Soon', 'Awaiting App Store review', 'not yet publicly available']:
+                self.assertNotIn(stale, content)
+            store_links = [a for t, a in page.tags if t == 'a' and urllib.parse.urlsplit(a.get('href', '')).hostname == 'apps.apple.com']
+            self.assertEqual(len(store_links), 2)
+            for link in store_links:
+                self.assertEqual(link['href'], 'https://apps.apple.com/app/id6830176906')
+                self.assertNotIn('target', link)
+            self.assertTrue(store_links[0].get('aria-label'))
+            badges = [a for t, a in page.tags if t == 'img' and a.get('class') == 'app-store-badge']
+            self.assertEqual(len(badges), 1)
+            badge = badges[0]
+            self.assertTrue(badge.get('alt'))
+            self.assertEqual(badge.get('height'), '40')
+            svg = ET.parse(ROOT / name.parent / badge['src']).getroot()
+            self.assertEqual(svg.tag, '{http://www.w3.org/2000/svg}svg')
+            self.assertEqual(svg.get('viewBox').split()[-1], '40')
+            self.assertNotIn('{http://www.w3.org/2000/svg}script', [e.tag for e in svg.iter()])
+            self.assertIn('1,500', content)
+        css = (ROOT / 'styles.css').read_text('utf-8')
+        for rules in re.findall(r'[^{}]*\.hero-visual[^{}]*\{([^}]*)\}', css):
+            self.assertNotIn('rotate(', rules)
+        self.assertIn('.app-store-badge{display:block;height:44px;width:auto;', css)
 
     def test_landing_images_have_valid_files_dimensions_and_alternatives(self):
         for name in [pathlib.Path('index.html'), pathlib.Path('en/index.html')]:
             page = Page((ROOT / name).read_text('utf-8'))
-            images = [attrs for tag, attrs in page.tags if tag == 'img']
+            images = [attrs for tag, attrs in page.tags if tag == 'img' and attrs.get('src', '').endswith('.png')]
             sources = [attrs for tag, attrs in page.tags if tag == 'source']
             self.assertEqual(len(images), 8)
             self.assertEqual(len(sources), len(images))
