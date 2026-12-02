@@ -3,6 +3,8 @@ import functools
 import http.server
 import pathlib
 import struct
+import subprocess
+import sys
 import threading
 import unittest
 import urllib.parse
@@ -42,6 +44,49 @@ class Page(HTMLParser):
 
 
 class SiteTests(unittest.TestCase):
+    def test_shared_navigation_matches_generator_and_page_language(self):
+        import re
+        subprocess.run([sys.executable, str(ROOT / 'tools/site_layout.py'), '--check'],
+                       check=True, capture_output=True, text=True)
+        for name in PAGES:
+            content = (ROOT / name).read_text('utf-8')
+            english = name.parts[0] == 'en'
+            kind = name.parent.name if name.parent.name in ('support', 'privacy') else 'home'
+            expected_labels = (['Home', 'Features', 'Free / Pro', 'Local storage', 'Support', 'Privacy', '日本語']
+                               if english else ['ホーム', '機能紹介', 'Free / Pro', 'データ保存', 'サポート', 'プライバシー', 'English'])
+            for region in ('header', 'footer'):
+                block = re.search(rf'<!-- shared:{region}:start -->(.*?)<!-- shared:{region}:end -->', content, re.S).group(1)
+                navs = re.findall(r'<nav\b[^>]*>(.*?)</nav>', block, re.S)
+                self.assertEqual(len(navs), 2 if region == 'header' else 1)
+                for nav in navs:
+                    self.assertEqual(re.findall(r'<a\b[^>]*>(.*?)</a>', nav), expected_labels)
+                    anchors = [a for t, a in Page(nav).tags if t == 'a']
+                    self.assertEqual(sum(a.get('aria-current') == 'page' for a in anchors), 1)
+                    self.assertEqual(anchors[expected_labels.index('Support' if english else 'サポート')].get('aria-current'),
+                                     'page' if kind == 'support' else None)
+                    self.assertEqual(anchors[-1].get('hreflang'), 'ja' if english else 'en')
+                    target = (ROOT / name.parent / anchors[-1]['href']).resolve()
+                    other_root = ROOT if english else ROOT / 'en'
+                    expected = other_root if kind == 'home' else other_root / kind
+                    self.assertEqual(target, expected.resolve())
+                if region == 'header':
+                    self.assertEqual(block.count('<details class="mobile-menu">'), 1)
+                    self.assertIn('<summary>', block)
+                    self.assertIn('aria-hidden="true"', block)
+                    self.assertNotIn('role="menu"', block)
+                else:
+                    self.assertIn('https://apps.apple.com/app/id6830176906', block)
+
+    def test_privacy_contents_uses_single_semantic_numbering(self):
+        import re
+        for prefix in ('', 'en/'):
+            content = (ROOT / prefix / 'privacy/index.html').read_text('utf-8')
+            toc = re.search(r'<nav class="contents".*?</nav>', content, re.S).group()
+            self.assertIn('<ol>', toc)
+            labels = re.findall(r'<a\b[^>]*>(.*?)</a>', toc)
+            self.assertEqual(len(labels), 13)
+            self.assertTrue(all(not re.match(r'\d+\.', label) for label in labels))
+
     def test_structure_and_local_links(self):
         for name in PAGES:
             with self.subTest(page=str(name)):
@@ -123,7 +168,7 @@ class SiteTests(unittest.TestCase):
             for stale in ['審査待ち', 'COMING TO THE APP STORE', 'Coming Soon', 'Awaiting App Store review', 'not yet publicly available']:
                 self.assertNotIn(stale, content)
             store_links = [a for t, a in page.tags if t == 'a' and urllib.parse.urlsplit(a.get('href', '')).hostname == 'apps.apple.com']
-            self.assertEqual(len(store_links), 2)
+            self.assertEqual(len(store_links), 3)  # Hero, closing CTA, shared footer
             for link in store_links:
                 self.assertEqual(link['href'], 'https://apps.apple.com/app/id6830176906')
                 self.assertNotIn('target', link)

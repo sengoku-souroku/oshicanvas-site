@@ -10,3 +10,34 @@
 body{overflow-wrap: anywhere}
 .site-nav a,.footer-inner nav a{display:inline-flex;align-items:center;min-height: 44px}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* Shared header/footer. Native disclosure keeps navigation usable without JavaScript. */
+.header-inner{flex-wrap:nowrap;gap:16px;align-items:center}
+.brand{min-height:44px;flex-shrink:0}
+.site-nav{gap:4px}
+.site-nav a,.footer-links a{min-width:44px;min-height:44px;padding:8px;font-size:14px}
+.site-nav a[aria-current="page"]{color:var(--plum);text-decoration:underline;text-decoration-thickness:2px}
+.mobile-menu{display:none}
+.mobile-menu summary{display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;color:var(--plum);font-weight:700;cursor:pointer;list-style:none}
+.mobile-menu summary::-webkit-details-marker{display:none}
+.mobile-menu summary:focus-visible{outline:3px solid #d552b7;outline-offset:4px}
+.menu-icon{display:inline-block;width:18px;height:2px;background:currentColor;box-shadow:0 -6px currentColor,0 6px currentColor}
+.footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.footer-inner .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:0}
+.footer-inner .footer-store{display:inline-flex;align-items:center;min-width:44px;min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid #bbaebf;border-radius:10px;font-size:14px;font-weight:700}
+@media(max-width:1000px){
+  .header-inner{display:block;position:relative}
+  .header-inner>.brand{max-width:calc(100% - 120px)}
+  .brand>span:last-child{min-width:0}
+  .brand-symbol{flex-shrink:0}
+  .desktop-nav{display:none}
+  .mobile-menu{display:block}
+  .mobile-menu>summary{position:absolute;right:0;top:12px}
+  .mobile-menu .site-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;width:100%;padding-top:12px}
+  .mobile-menu .site-nav a{white-space:normal;border-bottom:1px solid var(--line)}
+}
+@media(max-width:680px){
+  .footer-inner{grid-template-columns:1fr;gap:20px}
+  .brand b{font-size:15px}
+  .brand small{font-size:10px}
+  .mobile-menu summary{font-size:14px}
+}
