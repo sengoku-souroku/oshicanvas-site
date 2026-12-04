@@ -1,5 +1,7 @@
 # 推しキャンバス / OshiCanvas 公開サイト
 
+v1.1はローカル準備中（`feat/v1.1-site`、未公開）。[ローカルプレビューの起動・日英8ページの確認結果](docs/v1.1-local-review.md)。
+
 iPhone向け記録アプリの紹介・Support・Privacy Policyを運用する独立したGitHub Pagesリポジトリ。HTML/CSSのみで、フレームワーク、ビルド工程、JavaScript、外部フォント、広告、独自アクセス解析は使わない。既存のデザインと公開方法を維持する。
 
 ## 現在の公開状態（2026-12-02確認）
