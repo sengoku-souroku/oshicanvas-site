@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 PREFIX = '/oshicanvas-site'
 VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'}
 PAGES = [pathlib.Path(prefix + page) for prefix in ['', 'en/']
-         for page in ['index.html', 'privacy/index.html', 'support/index.html']]
+         for page in ['index.html', 'guide/index.html', 'privacy/index.html', 'support/index.html']]
 
 
 class Page(HTMLParser):
@@ -51,9 +51,9 @@ class SiteTests(unittest.TestCase):
         for name in PAGES:
             content = (ROOT / name).read_text('utf-8')
             english = name.parts[0] == 'en'
-            kind = name.parent.name if name.parent.name in ('support', 'privacy') else 'home'
-            expected_labels = (['Home', 'Features', 'Free / Pro', 'Local storage', 'Support', 'Privacy', '日本語']
-                               if english else ['ホーム', '機能紹介', 'Free / Pro', 'データ保存', 'サポート', 'プライバシー', 'English'])
+            kind = name.parent.name if name.parent.name in ('guide', 'support', 'privacy') else 'home'
+            expected_labels = (['Home', 'Features', 'Guide', 'Free / Pro', 'Local storage', 'Support', 'Privacy', '日本語']
+                               if english else ['ホーム', '機能紹介', '使い方', 'Free / Pro', 'データ保存', 'サポート', 'プライバシー', 'English'])
             for region in ('header', 'footer'):
                 block = re.search(rf'<!-- shared:{region}:start -->(.*?)<!-- shared:{region}:end -->', content, re.S).group(1)
                 navs = re.findall(r'<nav\b[^>]*>(.*?)</nav>', block, re.S)
@@ -121,6 +121,37 @@ class SiteTests(unittest.TestCase):
                 for marker in ['CONTACT_EMAIL', 'PUBLIC_DEVELOPER_NAME', 'YOUR_EMAIL', 'TODO']:
                     self.assertNotIn(marker, content)
 
+    def test_guide_covers_v11_tasks_with_app_labels(self):
+        import re
+        sections = ['start', 'plans', 'live', 'tickets', 'reminders', 'widgets', 'multi', 'apple-calendar', 'backup', 'faq']
+        labels = {
+            'ja': ['かんたんスタート', '予定・記念日を追加', '記録帳に記録する', '既存の記録を関連付ける', '新しい記録を作って関連付ける',
+                   '画像から入力する', 'この内容で1件登録する', '予定にする（通知・ウィジェット）', '通知を設定', '通知を解除',
+                   '推し名・予定名を表示', '推しを切り替える', 'この推しだけ表示', 'Appleカレンダーに追加',
+                   'アプリの内容をAppleの予定に反映', 'バックアップを作成', 'バックアップから復元', '購入を復元'],
+            'en': ['Quick Start', 'Add a plan or anniversary', 'Record in a notebook', 'Link existing records', 'Create a new linked record',
+                   'Fill from image', 'Register one record with this content', 'Make it a plan (reminders, widget)', 'Set a reminder',
+                   'Turn off reminder', 'Show favorite and event names', 'Switch favorite', 'Show only this oshi', 'Add to Apple Calendar',
+                   'Apply app details to the Apple event', 'Create backup', 'Restore from backup', 'Restore purchases'],
+        }
+        for lang, prefix in [('ja', ''), ('en', 'en/')]:
+            content = (ROOT / prefix / 'guide/index.html').read_text('utf-8')
+            page = Page(content)
+            toc = re.search(r'<nav class="contents".*?</nav>', content, re.S).group()
+            self.assertEqual(re.findall(r'href="#([^"]+)"', toc), sections)
+            for section in sections:
+                self.assertIn(section, page.ids)
+            ui = {re.sub(r'<[^>]+>', '', m).replace('&amp;', '&') for m in re.findall(r'<b class="ui">(.*?)</b>', content)}
+            for label in labels[lang]:
+                self.assertIn(label, ui, (lang, label))
+            for t, a in page.tags:
+                if t == 'img':
+                    self.assertTrue(a.get('alt', '').strip())
+                    self.assertEqual(a.get('loading'), 'lazy')
+                    self.assertTrue((ROOT / prefix / 'guide' / a['src']).resolve().is_file())
+            for claim in ['自動で同期します', '確実に届', 'syncs automatically', 'always arrive']:
+                self.assertNotIn(claim, content)
+
     def test_no_remote_styles_or_tracking(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())
         css = (ROOT / 'styles.css').read_text('utf-8')
@@ -140,10 +171,12 @@ class SiteTests(unittest.TestCase):
             text = (ROOT / prefix / 'privacy/index.html').read_text('utf-8')
             for fragment in ['Apple Vision', 'Apple Foundation Models', 'iOS 26', 'iOS 27',
                              'Device ID', 'Crash Data', 'IP', 'Expo Updates',
-                             '2026-11-29', 'oshicanvas@gmail.com']:
+                             '2026-12-04', 'oshicanvas@gmail.com']:
                 self.assertIn(fragment, text)
             self.assertNotIn('画像からの入力には、Proと', text)
             self.assertNotIn('一切外部通信しない', text)
+        self.assertIn('サーバーからのPush通知は使いません', (ROOT / 'privacy/index.html').read_text('utf-8'))
+        self.assertIn('does not use server push notifications', (ROOT / 'en/privacy/index.html').read_text('utf-8'))
         self.assertIn('暗号化されていません', (ROOT / 'privacy/index.html').read_text('utf-8'))
         self.assertIn('not encrypted', (ROOT / 'en/privacy/index.html').read_text('utf-8'))
 
@@ -151,12 +184,14 @@ class SiteTests(unittest.TestCase):
         text = (ROOT / 'support/index.html').read_text('utf-8')
         for fragment in ['結果不明', '新しい記録を作り直さない', 'OCR全文', '認証コード',
                          '通常はスクリーンショット', 'FreeとPro', 'iOS 26',
-                         'Apple Intelligenceは不要', 'バックアップ', '購入の復元', 'oshicanvas@gmail.com']:
+                         'Apple Intelligenceは不要', 'バックアップ', '購入の復元', 'oshicanvas@gmail.com',
+                         'v1.1で作ったバックアップはv1.0では復元できません', '通知設定あり', 'メインの推し」とは別', '自動で同期しません']:
             self.assertIn(fragment, text)
         self.assertNotIn('画像からの入力にはProと', text)
         english = (ROOT / 'en/support/index.html').read_text('utf-8')
         for fragment in ['Free and Pro', 'iOS 26', 'does not require Apple Intelligence',
-                         'Restore Purchases', 'replaces current app data']:
+                         'Restore Purchases', 'replaces current app data',
+                         'cannot be restored in 1.0', 'Reminder configured', 'separate from the Main Canvas', 'no automatic sync']:
             self.assertIn(fragment, english)
 
     def test_public_release_links_badges_and_upright_hero(self):
@@ -235,7 +270,8 @@ class SiteTests(unittest.TestCase):
         thread.start()
         try:
             for route, marker in [('/', '推しキャンバス'), ('/privacy/', 'プライバシーポリシー'),
-                                  ('/support/', '困ったときは'), ('/en/', 'Your favorites'),
+                                  ('/support/', '困ったときは'), ('/guide/', '推しキャンバスの使い方'), ('/en/', 'Your favorites'),
+                                  ('/en/guide/', 'How to use OshiCanvas'),
                                   ('/en/privacy/', 'Privacy Policy'), ('/en/support/', 'Help with OshiCanvas'),
                                   ('/styles.css', 'overflow-wrap')]:
                 with urllib.request.urlopen(f'http://127.0.0.1:{server.server_port}{PREFIX}{route}', timeout=5) as response:

@@ -5,19 +5,19 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PAGES = [(lang, kind) for lang in ('ja', 'en') for kind in ('home', 'support', 'privacy')]
+PAGES = [(lang, kind) for lang in ('ja', 'en') for kind in ('home', 'guide', 'support', 'privacy')]
 STORE = 'https://apps.apple.com/app/id6830176906'
 COPY = {
     'ja': {
         'brand': '推しキャンバス', 'tagline': 'OshiCanvas', 'home': 'ホーム',
-        'features': '機能紹介', 'pro': 'Free / Pro', 'local': 'データ保存',
+        'features': '機能紹介', 'guide': '使い方', 'pro': 'Free / Pro', 'local': 'データ保存',
         'support': 'サポート', 'privacy': 'プライバシー', 'language': 'English',
         'menu': 'メニュー', 'nav': 'メインナビゲーション', 'footer': 'フッター',
         'store': 'App Storeでダウンロード', 'message': '推し活の記録を、自分らしく。',
     },
     'en': {
         'brand': 'OshiCanvas', 'tagline': 'YOUR FAVORITES, YOUR WAY', 'home': 'Home',
-        'features': 'Features', 'pro': 'Free / Pro', 'local': 'Local storage',
+        'features': 'Features', 'guide': 'Guide', 'pro': 'Free / Pro', 'local': 'Local storage',
         'support': 'Support', 'privacy': 'Privacy', 'language': '日本語',
         'menu': 'Menu', 'nav': 'Main navigation', 'footer': 'Footer',
         'store': 'Download on the App Store', 'message': 'Keep the things you love, your way.',
@@ -40,7 +40,7 @@ def links(lang, kind):
     home = relative_url(source, page_path(lang, 'home'))
     other = 'en' if lang == 'ja' else 'ja'
     result = []
-    for key in ('home', 'features', 'pro', 'local', 'support', 'privacy', 'language'):
+    for key in ('home', 'features', 'guide', 'pro', 'local', 'support', 'privacy', 'language'):
         if key in ('features', 'pro', 'local'):
             url = home + '#' + key
         elif key == 'language':
@@ -106,7 +106,7 @@ def main():
                 path.write_text(expected, encoding='utf-8', newline='\n')
     if args.check and stale:
         parser.exit(1, 'Navigation needs regeneration: ' + ', '.join(stale) + '\n')
-    print('Shared navigation: 6 pages up to date' if args.check else f'Updated {len(stale)} pages')
+    print(f'Shared navigation: {len(PAGES)} pages up to date' if args.check else f'Updated {len(stale)} pages')
 
 
 if __name__ == '__main__':
