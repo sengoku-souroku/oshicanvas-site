@@ -152,6 +152,64 @@ class SiteTests(unittest.TestCase):
             for claim in ['自動で同期します', '確実に届', 'syncs automatically', 'always arrive']:
                 self.assertNotIn(claim, content)
 
+    def test_navigation_contents_back_to_top_and_screenshots(self):
+        import json
+        import re
+        css = (ROOT / 'styles.css').read_text('utf-8')
+        self.assertFalse(re.search(r'min-width:\s*320px', css), 'body must not force a 320px minimum width')
+        self.assertIn('position:sticky;top:0', css)
+        self.assertIn('scroll-padding-top', css)
+        self.assertIn('@supports (animation-timeline:view())', css)
+        self.assertIn('@supports not (animation-timeline:view())', css)
+        manifest = json.loads((ROOT / 'tools/guide_shots.json').read_text('utf-8'))
+        for name in PAGES:
+            with self.subTest(page=str(name)):
+                content = (ROOT / name).read_text('utf-8')
+                page = Page(content)
+                kind = name.parent.name if name.parent.name in ('guide', 'support', 'privacy') else 'home'
+                self.assertIn('<div id="top"></div>\n<header class="site-header">', content)  # not on the sticky header
+                self.assertEqual(sum(1 for t, a in page.tags if t == 'a' and a.get('class') == 'to-top'
+                                     and a.get('href') == '#top' and a.get('aria-label')), 1)
+                if kind == 'home':
+                    self.assertNotIn('has-toc', content)
+                    continue
+                self.assertIn('has-toc', re.search(r'<main\b[^>]*>', content).group())
+                side = re.search(r'<nav class="contents" aria-label="[^"]+">(.*?)</nav>', content, re.S).group(1)
+                fold = re.search(r'<details class="toc-fold"><summary>[^<]+</summary><nav aria-label="[^"]+">(.*?)</nav></details>',
+                                 content, re.S).group(1)
+                hrefs = re.findall(r'href="#([^"]+)"', side)
+                self.assertTrue(hrefs)
+                self.assertEqual(re.findall(r'href="#([^"]+)"', fold), hrefs)
+                for target in hrefs:
+                    self.assertRegex(content, rf'<section [^>]*id="{target}"')
+                    self.assertIn(f'#{target}{{view-timeline-name:--toc-{target}}}', css)
+                for region in re.findall(r'<!-- shots:[a-z0-9-]+:start -->(.*?)<!-- shots:', content, re.S):
+                    for word in ('準備中', 'Coming soon', 'placeholder'):
+                        self.assertNotIn(word, region)
+                    self.assertEqual(region.count('<figure'), region.count('<img') // 2)
+                lang = 'en' if name.parts[0] == 'en' else 'ja'
+                shots = [(t, a) for t, a in page.tags if t == 'figure' and a.get('class') == 'shot']
+                if kind == 'guide':
+                    expected = [(key, i) for key, entries in manifest.items() if not key.startswith('_')
+                                for i, e in enumerate(entries, 1)
+                                if (ROOT / (e['image'].format(lang=lang) + '.png')).is_file()]
+                    self.assertEqual([a['id'] for _, a in shots], [f'shot-{k}-{i}' for k, i in expected])
+                    self.assertTrue(expected, 'guide should show the registered operation screenshots')
+                else:
+                    self.assertEqual(shots, [])
+                for _, figure in shots:
+                    zoom = figure['id'].replace('shot-', 'zoom-', 1)
+                    self.assertIn(f'<a class="shot-open" href="#{zoom}">', content)
+                    box = re.search(rf'<div class="lightbox" id="{zoom}">(.*?)</div>', content, re.S).group(1)
+                    self.assertIn(f'<a class="lightbox-close" href="#{figure["id"]}">', box)
+                for t, a in page.tags:
+                    if t == 'source' and a.get('srcset'):
+                        self.assertTrue((ROOT / name.parent / a['srcset']).resolve().is_file(), a['srcset'])
+                    if t == 'img' and a.get('src', '').endswith('.png') and kind == 'guide':
+                        self.assertTrue(a.get('width') and a.get('height'))
+                        self.assertEqual(a.get('loading'), 'lazy')
+                        self.assertIn(f'/screens/{lang}/', '/' + a['src'])
+
     def test_no_remote_styles_or_tracking(self):
         self.assertTrue((ROOT / '.nojekyll').is_file())
         css = (ROOT / 'styles.css').read_text('utf-8')

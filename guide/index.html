@@ -14,6 +14,7 @@
 <body>
   <a class="skip-link" href="#main">本文へ移動</a>
   <!-- shared:header:start -->
+<div id="top"></div>
 <header class="site-header"><div class="shell header-inner">
   <a class="brand" href="../" aria-label="OshiCanvas ホーム"><span class="brand-symbol" aria-hidden="true">✦</span><span><b>推しキャンバス</b><small>OshiCanvas</small></span></a>
   <nav class="site-nav desktop-nav" aria-label="メインナビゲーション">
@@ -41,10 +42,13 @@
   </details>
 </div></header>
 <!-- shared:header:end -->
-  <main id="main" class="shell reading guide">
+  <main id="main" class="shell reading guide has-toc">
 <header class="page-heading"><h1>推しキャンバスの使い方</h1><p>やりたいことから、操作の手順を探せます。</p><p class="updated">最終更新日：<time datetime="2026-12-04">2026-12-04</time>（バージョン1.1）</p></header>
 <p class="guide-note">ボタンや画面の名前は、アプリの表示どおり<b class="ui">このように</b>書いています。例に出てくる推し・予定・会場はすべて架空です。</p>
-<nav class="contents" aria-label="目次"><ol><li><a href="#start">はじめてのOshiCanvas</a></li><li><a href="#plans">推しの予定をまとめる</a></li><li><a href="#live">ライブの思い出をつなげる</a></li><li><a href="#tickets">チケットやグッズを記録する</a></li><li><a href="#reminders">通知で予定を忘れない</a></li><li><a href="#widgets">ウィジェットで次の予定を見る</a></li><li><a href="#multi">複数の推しを管理する</a></li><li><a href="#apple-calendar">Appleカレンダーと連携する</a></li><li><a href="#backup">バックアップ・機種変更</a></li><li><a href="#faq">よくある質問</a></li></ol></nav>
+<nav class="contents" aria-label="目次"><p class="toc-title" aria-hidden="true">目次</p><ol><li><a href="#start">はじめてのOshiCanvas</a></li><li><a href="#plans">推しの予定をまとめる</a></li><li><a href="#live">ライブの思い出をつなげる</a></li><li><a href="#tickets">チケットやグッズを記録する</a></li><li><a href="#reminders">通知で予定を忘れない</a></li><li><a href="#widgets">ウィジェットで次の予定を見る</a></li><li><a href="#multi">複数の推しを管理する</a></li><li><a href="#apple-calendar">Appleカレンダーと連携する</a></li><li><a href="#backup">バックアップ・機種変更</a></li><li><a href="#faq">よくある質問</a></li></ol></nav>
+<!-- shared:toc:start -->
+<details class="toc-fold"><summary>目次</summary><nav aria-label="目次"><ol><li><a href="#start">はじめてのOshiCanvas</a></li><li><a href="#plans">推しの予定をまとめる</a></li><li><a href="#live">ライブの思い出をつなげる</a></li><li><a href="#tickets">チケットやグッズを記録する</a></li><li><a href="#reminders">通知で予定を忘れない</a></li><li><a href="#widgets">ウィジェットで次の予定を見る</a></li><li><a href="#multi">複数の推しを管理する</a></li><li><a href="#apple-calendar">Appleカレンダーと連携する</a></li><li><a href="#backup">バックアップ・機種変更</a></li><li><a href="#faq">よくある質問</a></li></ol></nav></details>
+<!-- shared:toc:end -->
 
 <section class="policy-section guide-section" id="start"><h2>はじめてのOshiCanvas</h2>
 <p class="lead">推しを登録し、記録帳を選んで、最初の記録を残すまで。</p>
@@ -53,7 +57,10 @@
 <li>記録帳のテンプレートを選びます。迷ったら<b class="ui">思い出・日記</b>がおすすめです。</li>
 <li>最初の記録を書いて保存します。これで準備は完了です。</li>
 </ol>
-<figure class="guide-shot"><picture><source type="image/webp" srcset="../assets/screens/ja/01_home.webp"><img src="../assets/screens/ja/01_home.png" loading="lazy" width="1206" height="2622" alt="推しキャンバスのホーム画面。記録帳・写真・予定を推しごとにまとめて表示"></picture><figcaption>ホーム画面（紹介画像）</figcaption></figure>
+<!-- shots:start:start -->
+<div class="shots"><figure class="shot" id="shot-start-1"><a class="shot-open" href="#zoom-start-1"><picture><source type="image/webp" srcset="../assets/screens/ja/01_home.webp"><img src="../assets/screens/ja/01_home.png" loading="lazy" width="1206" height="2622" alt="推しキャンバスのホーム画面。記録帳・写真・予定を推しごとにまとめて表示"></picture><span class="visually-hidden">（拡大して表示）</span></a><figcaption>ホーム画面（紹介画像）</figcaption></figure></div>
+<div class="lightbox" id="zoom-start-1"><a class="lightbox-backdrop" href="#shot-start-1" tabindex="-1" aria-hidden="true"></a><picture><source type="image/webp" srcset="../assets/screens/ja/01_home.webp"><img src="../assets/screens/ja/01_home.png" loading="lazy" width="1206" height="2622" alt="推しキャンバスのホーム画面。記録帳・写真・予定を推しごとにまとめて表示"></picture><a class="lightbox-close" href="#shot-start-1">閉じる</a></div>
+<!-- shots:start:end -->
 <h3>画面の見方</h3>
 <ul>
 <li>画面下のタブは<b class="ui">ホーム</b>・<b class="ui">推し</b>・<b class="ui">タイムライン</b>・<b class="ui">写真</b>です。</li>
@@ -118,7 +125,10 @@
 <li>読み取った文字が項目の候補として表示されます。内容を確認・修正します。</li>
 <li><b class="ui">この内容で1件登録する</b>で保存します。続けて<b class="ui">作成した記録を開く</b>か<b class="ui">続けて登録する</b>を選べます。</li>
 </ol>
-<figure class="guide-shot"><picture><source type="image/webp" srcset="../assets/screens/ja/03_ocr.webp"><img src="../assets/screens/ja/03_ocr.png" loading="lazy" width="1206" height="2622" alt="画像から文字を読み取り、記録項目の候補として表示する画面"></picture><figcaption>画像からの入力（紹介画像）</figcaption></figure>
+<!-- shots:tickets:start -->
+<div class="shots"><figure class="shot" id="shot-tickets-1"><a class="shot-open" href="#zoom-tickets-1"><picture><source type="image/webp" srcset="../assets/screens/ja/03_ocr.webp"><img src="../assets/screens/ja/03_ocr.png" loading="lazy" width="1206" height="2622" alt="画像から文字を読み取り、記録項目の候補として表示する画面"></picture><span class="visually-hidden">（拡大して表示）</span></a><figcaption>画像からの入力（紹介画像）</figcaption></figure></div>
+<div class="lightbox" id="zoom-tickets-1"><a class="lightbox-backdrop" href="#shot-tickets-1" tabindex="-1" aria-hidden="true"></a><picture><source type="image/webp" srcset="../assets/screens/ja/03_ocr.webp"><img src="../assets/screens/ja/03_ocr.png" loading="lazy" width="1206" height="2622" alt="画像から文字を読み取り、記録項目の候補として表示する画面"></picture><a class="lightbox-close" href="#shot-tickets-1">閉じる</a></div>
+<!-- shots:tickets:end -->
 <ul>
 <li>保存先は、開いた記録帳です（画面上部に「推し名 ＞ 記録帳名」と表示されます）。別の記録帳に入れたいときは、その記録帳から始めます。</li>
 <li>チケット・グッズ・クーポンなど、どの画像も同じ方法で読み取ります。文字の読み取りはFreeでも使え、Apple Intelligenceは不要です。</li>
@@ -179,7 +189,10 @@
 
 <section class="policy-section guide-section" id="multi"><h2>複数の推しを管理する</h2>
 <p class="lead">推しごとに背景やテーマカラーを分け、カレンダーではまとめて見られます。</p>
-<figure class="guide-shot"><picture><source type="image/webp" srcset="../assets/screens/ja/07_canvas.webp"><img src="../assets/screens/ja/07_canvas.png" loading="lazy" width="1206" height="2622" alt="推しごとに背景とテーマカラーが変わるCanvas画面"></picture><figcaption>推しごとのCanvas（紹介画像）</figcaption></figure>
+<!-- shots:multi:start -->
+<div class="shots"><figure class="shot" id="shot-multi-1"><a class="shot-open" href="#zoom-multi-1"><picture><source type="image/webp" srcset="../assets/screens/ja/07_canvas.webp"><img src="../assets/screens/ja/07_canvas.png" loading="lazy" width="1206" height="2622" alt="推しごとに背景とテーマカラーが変わるCanvas画面"></picture><span class="visually-hidden">（拡大して表示）</span></a><figcaption>推しごとのCanvas（紹介画像）</figcaption></figure></div>
+<div class="lightbox" id="zoom-multi-1"><a class="lightbox-backdrop" href="#shot-multi-1" tabindex="-1" aria-hidden="true"></a><picture><source type="image/webp" srcset="../assets/screens/ja/07_canvas.webp"><img src="../assets/screens/ja/07_canvas.png" loading="lazy" width="1206" height="2622" alt="推しごとに背景とテーマカラーが変わるCanvas画面"></picture><a class="lightbox-close" href="#shot-multi-1">閉じる</a></div>
+<!-- shots:multi:end -->
 <ol class="steps">
 <li><b class="ui">推しを切り替える</b>の画面（設定の<b class="ui">推しを管理</b>からも開けます）で<b class="ui">推しを追加</b>をタップして登録します。</li>
 <li><b class="ui">推しを切り替える</b>で、Canvasに表示する推しを選びます。</li>
@@ -263,6 +276,7 @@
   </nav>
   <p class="copyright">© 2026 OshiCanvas</p>
 </div></footer>
+<div class="to-top-track"><a class="to-top" href="#top" aria-label="ページの先頭へ戻る"><span class="to-top-arrow" aria-hidden="true"></span>TOP</a></div>
 <!-- shared:footer:end -->
 </body>
 </html>
