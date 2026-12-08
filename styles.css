@@ -173,5 +173,6 @@ summary:focus-visible{outline:3px solid #d552b7;outline-offset:4px}
   .mobile-menu>summary{position:static}
   .mobile-menu[open]{flex-basis:100%}
   .mobile-menu[open]>summary{width:max-content;margin-left:auto}
+  .mobile-menu[open] .site-nav{max-height:max(8rem,calc(100dvh - 14em))}
   :root:has(.mobile-menu[open]){--menu-h:324px}
 }
