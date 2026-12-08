@@ -2,11 +2,11 @@
 
 2026-12-08。転載用原稿のみ。ORITSUGUのrepo・公開先・ドメインは変更しない。
 
-**掲載条件**：App Storeの一般公開、対象Build 20、公開版更新後の既存データ・購入権利の保持を確認する。現在は手動リリース待ち。「公開しました」は条件成立後に使い、日付は確認した一般公開日を掲載する。
+**OshiCanvas公開条件成立**：2026-12-08に日米App Storeの1.1.0、ASCのBuild 20を読み取り照合。公開版実機受入はユーザー報告9 PASS・0 FAIL・1 N/A。N/Aは正式版Pro未購入による購入状態保持の対象外で、Pro購入済みユーザーの権利保持は未検証。以下は転載用完成原稿だが、ORITSUGUへの掲載・公開切替は今回実行しない。
 
 ## 日本語
 
-日付：一般公開確認後に確定（未確定）
+日付：2026年12月8日
 
 見出し：OshiCanvas v1.1.0 ― もっとつながる推し活。
 
@@ -24,7 +24,7 @@
 
 ## English
 
-Date: to be confirmed from public availability (not yet confirmed)
+Date: December 8, 2026
 
 Title: OshiCanvas v1.1.0 — More connected moments with your oshi.
 
