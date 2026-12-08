@@ -1,6 +1,6 @@
 # 推しキャンバス / OshiCanvas 公開サイト
 
-v1.1サイトはiPhone Safariの必須7項目PASSで公開可能（VoiceOverのみ任意未確認、`feat/v1.1-site`、未公開・未push・main未統合）。[実機受入・PC内限定プレビュー・検証記録](docs/v1.1-local-review.md)。
+v1.1サイトは公開準備済み。2026-12-08の照合ではApp Storeは1.0、1.1.0はBuild20・手動リリース待ちのため公開HOLD（未push・main未統合）。[今回の公開条件・検証](docs/v1.1-publication.md)、[以前のSafari受入](docs/v1.1-local-review.md)。
 
 iPhone向け記録アプリの紹介・Support・Privacy Policyを運用する独立したGitHub Pagesリポジトリ。HTML/CSSのみで、フレームワーク、ビルド工程、JavaScript、外部フォント、広告、独自アクセス解析は使わない。既存のデザインと公開方法を維持する。
 
