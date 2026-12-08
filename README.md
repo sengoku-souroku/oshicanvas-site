@@ -1,6 +1,6 @@
 # 推しキャンバス / OshiCanvas 公開サイト
 
-v1.1.0は2026-12-08に一般公開・Build20一致を確認。公開版実機受入9 PASS・0 FAIL・1 N/A、サイト公開GO。Pro購入済みユーザーの権利保持は未検証。[公開・検証記録](docs/v1.1-publication.md)、[以前のSafari受入](docs/v1.1-local-review.md)。
+v1.1.0公式サイトは2026-12-08に公開済み（公開merge `5e242a5`、日英43ファイル一致）。アプリ公開版実機受入9 PASS・0 FAIL・1 N/A。Pro購入済みユーザーの権利保持は未検証。[公開・検証記録](docs/v1.1-publication.md)、[以前のSafari受入](docs/v1.1-local-review.md)。
 
 iPhone向け記録アプリの紹介・Support・Privacy Policyを運用する独立したGitHub Pagesリポジトリ。HTML/CSSのみで、フレームワーク、ビルド工程、JavaScript、外部フォント、広告、独自アクセス解析は使わない。既存のデザインと公開方法を維持する。
 
