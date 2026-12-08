@@ -28,6 +28,9 @@ COPY = {
         'menu': 'メニュー', 'nav': 'メインナビゲーション', 'footer': 'フッター',
         'store': 'App Storeでダウンロード', 'message': '推し活の記録を、自分らしく。',
         'top': 'ページの先頭へ戻る', 'contents': '目次', 'enlarge': '（拡大して表示）', 'close': '閉じる',
+        'oritsugu': 'ORITSUGU', 'oritsugu_site': 'ORITSUGU公式サイト',
+        'oritsugu_tagline': '大切な体験を、未来へ。',
+        'oritsugu_product': '推しキャンバスは、ORITSUGUが開発するアプリです。',
     },
     'en': {
         'brand': 'OshiCanvas', 'tagline': 'YOUR FAVORITES, YOUR WAY', 'home': 'Home',
@@ -36,6 +39,9 @@ COPY = {
         'menu': 'Menu', 'nav': 'Main navigation', 'footer': 'Footer',
         'store': 'Download on the App Store', 'message': 'Keep the things you love, your way.',
         'top': 'Back to top', 'contents': 'Contents', 'enlarge': ' (enlarge)', 'close': 'Close',
+        'oritsugu': 'ORITSUGU', 'oritsugu_site': 'ORITSUGU official website',
+        'oritsugu_tagline': 'Meaningful moments. Made to last.',
+        'oritsugu_product': 'OshiCanvas is an app developed by ORITSUGU.',
     },
 }
 
@@ -60,8 +66,10 @@ def links(lang, kind):
     home = relative_url(source, page_path(lang, 'home'))
     other = 'en' if lang == 'ja' else 'ja'
     result = []
-    for key in ('home', 'features', 'guide', 'pro', 'local', 'support', 'privacy', 'language'):
-        if key in ('features', 'pro', 'local'):
+    for key in ('home', 'features', 'guide', 'pro', 'local', 'support', 'privacy', 'oritsugu', 'language'):
+        if key == 'oritsugu':
+            url = 'https://oritsugu.com/'
+        elif key in ('features', 'pro', 'local'):
             url = home + '#' + key
         elif key == 'language':
             url = relative_url(source, page_path(other, kind))
@@ -78,6 +86,7 @@ def layout(lang, kind):
     copy = COPY[lang]
     home = relative_url(page_path(lang, kind), page_path(lang, 'home'))
     items = links(lang, kind)
+    oritsugu_logo = relative_file(page_path(lang, kind), 'assets/brand/oritsugu-horizontal-white.svg')
     # The back-to-top target is an empty block at the start of the page, not the sticky header: a sticky element
     # scrolls into view where it is currently stuck, so linking to it would not move the page.
     header = f'''<div id="top"></div>
@@ -98,6 +107,10 @@ def layout(lang, kind):
   <nav class="footer-links" aria-label="{copy['footer']}">
 {items}
   </nav>
+  <div class="oritsugu-footer">
+    <a class="oritsugu-lockup" href="https://oritsugu.com/" aria-label="{copy['oritsugu_site']}"><img src="{oritsugu_logo}" width="2168" height="512" loading="lazy" alt="ORITSUGU"></a>
+    <div><p class="oritsugu-tagline">{copy['oritsugu_tagline']}</p><p>{copy['oritsugu_product']}</p><a class="oritsugu-site-link" href="https://oritsugu.com/">{copy['oritsugu_site']} →</a></div>
+  </div>
   <p class="copyright">© 2026 OshiCanvas</p>
 </div></footer>
 <div class="to-top-track"><a class="to-top" href="#top" aria-label="{copy['top']}"><span class="to-top-arrow" aria-hidden="true"></span>TOP</a></div>'''

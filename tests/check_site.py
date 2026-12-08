@@ -44,6 +44,27 @@ class Page(HTMLParser):
 
 
 class SiteTests(unittest.TestCase):
+    def test_oritsugu_brand_links_and_bilingual_launch_notice(self):
+        import re
+        for name in PAGES:
+            content = (ROOT / name).read_text('utf-8')
+            header = re.search(r'<header class="site-header".*?</header>', content, re.S).group()
+            footer = re.search(r'<footer class="site-footer".*?</footer>', content, re.S).group()
+            self.assertEqual(header.count('href="https://oritsugu.com/"'), 2)
+            self.assertIn('oritsugu-lockup', footer)
+            self.assertIn('ORITSUGU official website' if name.parts[0] == 'en' else 'ORITSUGU公式サイト', footer)
+            self.assertIn('Meaningful moments. Made to last.' if name.parts[0] == 'en' else '大切な体験を、未来へ。', footer)
+            self.assertNotIn('support@oritsugu.com', content)
+            self.assertNotIn('個人で運営', content)
+        for name in ['index.html', 'en/index.html']:
+            content = (ROOT / name).read_text('utf-8')
+            self.assertIn('id="oritsugu-news-title"', content)
+            self.assertIn('datetime="2026-12-08"', content)
+        artwork = (ROOT / 'assets/brand/oritsugu-horizontal-white.svg').read_text('utf-8')
+        self.assertIn('viewBox="0 0 2168 512"', artwork)
+        self.assertIn('<path', artwork)
+        self.assertNotIn('<image', artwork)
+
     def test_shared_navigation_matches_generator_and_page_language(self):
         import re
         subprocess.run([sys.executable, str(ROOT / 'tools/site_layout.py'), '--check'],
@@ -52,8 +73,8 @@ class SiteTests(unittest.TestCase):
             content = (ROOT / name).read_text('utf-8')
             english = name.parts[0] == 'en'
             kind = name.parent.name if name.parent.name in ('guide', 'support', 'privacy') else 'home'
-            expected_labels = (['Home', 'Features', 'Guide', 'Free / Pro', 'Local storage', 'Support', 'Privacy', '日本語']
-                               if english else ['ホーム', '機能紹介', '使い方', 'Free / Pro', 'データ保存', 'サポート', 'プライバシー', 'English'])
+            expected_labels = (['Home', 'Features', 'Guide', 'Free / Pro', 'Local storage', 'Support', 'Privacy', 'ORITSUGU', '日本語']
+                               if english else ['ホーム', '機能紹介', '使い方', 'Free / Pro', 'データ保存', 'サポート', 'プライバシー', 'ORITSUGU', 'English'])
             for region in ('header', 'footer'):
                 block = re.search(rf'<!-- shared:{region}:start -->(.*?)<!-- shared:{region}:end -->', content, re.S).group(1)
                 navs = re.findall(r'<nav\b[^>]*>(.*?)</nav>', block, re.S)

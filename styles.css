@@ -24,7 +24,7 @@ body{overflow-wrap: anywhere}
 .footer-inner{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
 .footer-inner .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;margin:0}
 .footer-inner .footer-store{display:inline-flex;align-items:center;min-width:44px;min-height:44px;margin-top:8px;padding:8px 12px;border:1px solid #bbaebf;border-radius:10px;font-size:14px;font-weight:700}
-@media(max-width:1000px){
+@media(max-width:1199px){
   .header-inner{display:block;position:relative}
   .header-inner>.brand{max-width:calc(100% - 120px)}
   .brand>span:last-child{min-width:0}
@@ -49,9 +49,9 @@ body{overflow-wrap: anywhere}
 body{position:relative}
 html{scroll-padding-top:calc(var(--header-h) + var(--menu-h) + 14px)}
 .site-header{position:sticky;top:0;z-index:30;background:rgba(255,250,253,.97);-webkit-backdrop-filter:saturate(1.4) blur(10px);backdrop-filter:saturate(1.4) blur(10px)}
-@media(max-width:1000px){
+@media(max-width:1199px){
   :root{--header-h:69px}
-  :root:has(.mobile-menu[open]){--menu-h:212px}
+  :root:has(.mobile-menu[open]){--menu-h:264px}
   .header-inner{min-height:68px}
   .mobile-menu[open] .site-nav{max-height:calc(100dvh - var(--header-h) - 8px);overflow-y:auto;overscroll-behavior:contain}
 }
@@ -153,3 +153,25 @@ html{scroll-padding-top:calc(var(--header-h) + var(--menu-h) + 14px)}
 
 /* Release notices use the existing quiet panel and comfortable touch targets. */
 .release-links{display:flex;flex-wrap:wrap;gap:4px 20px}.release-links a,.quiet-panel details>summary{display:inline-flex;align-items:center;min-height:44px}.quiet-panel details>summary{display:list-item;cursor:pointer;padding-block:8px}.quiet-panel details li+li{margin-top:6px}
+
+/* Approved ORITSUGU white lockup, with clear space and no image filters/recoloring. */
+.brand-credit{color:#5c4d65;font-size:15px}
+summary:focus-visible{outline:3px solid #d552b7;outline-offset:4px}
+.oritsugu-footer{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:16px 28px;border-top:1px solid #64586c;padding-top:24px;margin-top:8px}
+.footer-inner .oritsugu-lockup{display:inline-flex;flex:none;align-items:center;padding:12px;min-height:44px}
+.oritsugu-lockup img{width:176px;height:auto;max-width:100%}
+.oritsugu-footer .oritsugu-tagline{font-weight:700;font-size:15px}
+.footer-inner .oritsugu-site-link{display:inline-flex;align-items:center;min-height:44px;font-size:14px;text-decoration:underline}
+.oritsugu-news{padding-top:0}
+.oritsugu-news h2{font-size:clamp(21px,4vw,28px);line-height:1.5}
+.oritsugu-news a{display:inline-flex;align-items:center;min-height:44px;font-weight:700}
+/* Let enlarged text place the menu on another row instead of overlapping the product name. */
+@media(max-width:1199px){
+  .header-inner{display:flex;flex-wrap:wrap;gap:8px 16px}
+  .header-inner>.brand{max-width:100%;min-width:0;flex:1 1 140px}
+  .mobile-menu{margin-left:auto}
+  .mobile-menu>summary{position:static}
+  .mobile-menu[open]{flex-basis:100%}
+  .mobile-menu[open]>summary{width:max-content;margin-left:auto}
+  :root:has(.mobile-menu[open]){--menu-h:324px}
+}
