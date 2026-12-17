@@ -30,7 +30,7 @@ def make_handler(qa_dir=None, allowed_subnet=None):
                 base, relative = ROOT, path[len(PREFIX) + 1:]
                 page = relative.rstrip('/')
                 is_page = page in PAGE_DIRS or (relative.endswith('index.html') and relative[:-len('index.html')].rstrip('/') in PAGE_DIRS)
-                is_asset = relative.startswith(('assets/screens/', 'assets/badges/')) and Path(relative).suffix.lower() in ASSET_TYPES
+                is_asset = relative.startswith(('assets/screens/', 'assets/badges/', 'assets/brand/')) and Path(relative).suffix.lower() in ASSET_TYPES
                 if not (is_page or is_asset or relative == 'styles.css'):
                     return str(ROOT / '__not_served__')
             else:
