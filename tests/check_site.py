@@ -183,16 +183,18 @@ class SiteTests(unittest.TestCase):
             support = (ROOT / prefix / 'support/index.html').read_text('utf-8')
             guide = (ROOT / prefix / 'guide/index.html').read_text('utf-8')
             self.assertNotIn('UNDER CONSIDERATION · V1.2', home)
-            self.assertIn('今後の開発予定' if lang == 'ja' else 'FUTURE DEVELOPMENT', home)
-            self.assertIn('共有メニューからの保存は、現在のアプリでは提供していません' if lang == 'ja'
-                          else 'Saving from the share menu is not available in the current app', home)
+            self.assertIn('今後の開発予定' if lang == 'ja' else 'COMING NEXT', home)
+            self.assertIn('共有メニューからの保存を含め、現在のアプリ（v1.2）では提供していません' if lang == 'ja'
+                          else 'including saving from the share menu, is available in the current app (v1.2)', home)
             self.assertIn('V1.2.0 NOW AVAILABLE', home)
             self.assertIn('id="v12"', support)
+            self.assertIn('datetime="2026-12-17"', home)
+            self.assertNotIn('12月29日', home)
+            self.assertNotIn('December 29', home)
             self.assertIn('id="ended"', guide)
             for text in (home, support, guide):
-                # A date placeholder is either still pending or fully replaced by tools/release_date.py.
-                for token in re.findall(r'__V12_[A-Z_]+__', text):
-                    self.assertIn(token, tokens)
+                # v1.2.0 was released on 2026-12-17: no date placeholder may remain.
+                self.assertEqual(re.findall(r'__V12_[A-Z_]+__', text), [])
                 # Only the confirmed direction (1.1 -> 1.2) of backup compatibility is published.
                 for claim in ['v1.2で作ったバックアップ', 'made in 1.2', 'v1.2で作成したバックアップ']:
                     self.assertNotIn(claim, text)
